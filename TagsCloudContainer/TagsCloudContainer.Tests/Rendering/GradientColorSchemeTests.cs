@@ -36,6 +36,18 @@ public class GradientColorSchemeTests
             .Be(Color.FromArgb(Color.Blue.ToArgb()));
     }
 
+    [Test]
+    public void PickColors_ShouldUseIntermediatePaletteColors_ForIntermediateFrequency_Test()
+    {
+        var tags = CreateTags(9, 5, 1);
+
+        scheme
+            .PickColors(tags, [Color.Red, Color.Green, Color.Blue])
+            .ElementAt(1)
+            .Should()
+            .Be(Color.FromArgb(Color.Green.ToArgb()));
+    }
+
     private static List<Tag> CreateTags(params int[] frequencies)
     {
         return frequencies

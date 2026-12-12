@@ -22,23 +22,39 @@ public sealed class BitmapCloudRenderer : ICloudRenderer
         ArgumentException.ThrowIfNullOrWhiteSpace(fontFamilyName);
         ArgumentNullException.ThrowIfNull(settings);
 
-        using var fontFamily = new FontFamily(fontFamilyName);
-        var colors = colorSchemeSelector
-            .Select(settings.ColorSchemeName)
-            .PickColors(tags, settings.Palette);
         var image = new Bitmap(settings.ImageSize.Width, settings.ImageSize.Height);
         using var graphics = Graphics.FromImage(image);
-        graphics.Clear(settings.BackgroundColor);
-        graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+        ClearCanvas(graphics, settings);
 
         if (tags.Count == 0)
             return image;
 
+        using var fontFamily = new FontFamily(fontFamilyName);
+        var colors = PickColors(tags, settings);
         FitCloudIntoImage(graphics, tags, settings.ImageSize);
-        for (var i = 0; i < tags.Count; i++)
-            DrawTag(graphics, tags[i], fontFamily, colors[i]);
+        DrawTags(graphics, tags, fontFamily, colors);
 
         return image;
+    }
+
+    private static void ClearCanvas(Graphics graphics, RenderSettings settings)
+    {
+        graphics.Clear(settings.BackgroundColor);
+        graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+    }
+
+    private IReadOnlyList<Color> PickColors(IReadOnlyList<Tag> tags, RenderSettings settings)
+    {
+        return colorSchemeSelector
+            .Select(settings.ColorSchemeName)
+            .PickColors(tags, settings.Palette);
+    }
+
+    private static void DrawTags(Graphics graphics, IReadOnlyList<Tag> tags, FontFamily fontFamily,
+        IReadOnlyList<Color> colors)
+    {
+        for (var i = 0; i < tags.Count; i++)
+            DrawTag(graphics, tags[i], fontFamily, colors[i]);
     }
 
     private static void FitCloudIntoImage(Graphics graphics, IReadOnlyList<Tag> tags, Size imageSize)

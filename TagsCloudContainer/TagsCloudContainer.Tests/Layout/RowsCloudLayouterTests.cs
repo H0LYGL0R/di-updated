@@ -36,6 +36,20 @@ public class RowsCloudLayouterTests
     }
 
     [Test]
+    public void PutNextRectangle_ShouldUseTallestRectangleHeight_WhenStartingNextRow_Test()
+    {
+        var layouter = new RowsCloudLayouter(100);
+
+        layouter.PutNextRectangle(new Size(60, 30));
+        layouter.PutNextRectangle(new Size(30, 10));
+        var nextRow = layouter.PutNextRectangle(new Size(50, 20));
+
+        nextRow
+            .Should()
+            .Be(new Rectangle(0, 30, 50, 20));
+    }
+
+    [Test]
     public void PutNextRectangle_ShouldPlaceWideRectangleAlone_WhenItIsWiderThanRow_Test()
     {
         var layouter = new RowsCloudLayouter(100);

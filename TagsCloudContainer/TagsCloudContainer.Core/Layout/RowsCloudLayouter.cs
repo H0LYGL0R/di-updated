@@ -33,7 +33,7 @@ public sealed class RowsCloudLayouter : ICloudLayouter
 
         var rectangle = new Rectangle(cursor, rectangleSize);
         cursor.X += rectangleSize.Width;
-        rowHeight = rectangleSize.Height;
+        rowHeight = Math.Max(rowHeight, rectangleSize.Height);
 
         return rectangle;
     }

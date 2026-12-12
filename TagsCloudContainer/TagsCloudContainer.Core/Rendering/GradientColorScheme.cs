@@ -24,16 +24,24 @@ public sealed class GradientColorScheme : IColorScheme
         
         var minFrequency = tags.Min(tag => tag.Frequency);
         return tags
-            .Select(tag => Interpolate(palette[0], palette[^1], GetRarity(tag.Frequency, minFrequency, maxFrequency)))
+            .Select(tag => GetColor(tag.Frequency, minFrequency, maxFrequency, palette))
             .ToList();
     }
 
-    private static double GetRarity(int frequency, int minFrequency, int maxFrequency)
+    private static Color GetColor(int frequency, int minFrequency, int maxFrequency, IReadOnlyList<Color> palette)
     {
         if (minFrequency == maxFrequency)
-            return 0;
+            return palette[0];
 
-        return MathF.Round((float)(maxFrequency - frequency) / (maxFrequency - minFrequency), 2);
+        var rarity = (double)(maxFrequency - frequency) / (maxFrequency - minFrequency);
+        var palettePosition = rarity * (palette.Count - 1);
+        
+        var fromIndex = (int)Math.Floor(palettePosition);
+        var toIndex = Math.Min(fromIndex + 1, palette.Count - 1);
+        
+        var ratio = palettePosition - fromIndex;
+
+        return Interpolate(palette[fromIndex], palette[toIndex], ratio);
     }
 
     private static Color Interpolate(Color from, Color to, double ratio)

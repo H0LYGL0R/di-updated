@@ -62,6 +62,37 @@ public class TagCloudGeneratorTests
     }
 
     [Test]
+    public void Generate_ShouldKeepMostFrequentWords_WhenMaxWordsCountIsSet_Test()
+    {
+        File.WriteAllLines(inputPath,
+            [
+                "rare", "rare",
+                "popular", "popular", "popular", "popular",
+                "common", "common", "common"
+            ]);
+        var expectedInputPath = Path.Combine(directory, "expected.txt");
+        File.WriteAllLines(expectedInputPath,
+            [
+                "popular", "popular", "popular", "popular",
+                "common", "common", "common"
+            ]);
+        var actualOutputPath = Path.Combine(directory, "actual.png");
+        var expectedOutputPath = Path.Combine(directory, "expected.png");
+        var imageSize = new Size(300, 200);
+
+        generator.Generate(new TagCloudRequest(inputPath, actualOutputPath,
+            CreateSettings(LayoutSettings.Default, imageSize, 2)));
+        generator.Generate(new TagCloudRequest(expectedInputPath,
+            expectedOutputPath, CreateSettings(LayoutSettings.Default, imageSize)));
+
+        using var actual = new Bitmap(actualOutputPath);
+        using var expected = new Bitmap(expectedOutputPath);
+        GetPixels(actual)
+            .Should()
+            .Equal(GetPixels(expected));
+    }
+
+    [Test]
     public void Generate_ShouldThrow_WhenAllWordsAreBoring_Test()
     {
         File.WriteAllLines(inputPath, ["и", "в", " ", "Он"]);
@@ -91,11 +122,21 @@ public class TagCloudGeneratorTests
             .BeFalse();
     }
 
-    private static TagCloudSettings CreateSettings(LayoutSettings layout, Size imageSize)
+    private static TagCloudSettings CreateSettings(LayoutSettings layout, Size imageSize, int maxWordsCount = 100)
     {
         var render = new RenderSettings(imageSize, Color.White, [Color.DarkBlue], 
             RenderSettings.DefaultColorSchemeName);
         
-        return new TagCloudSettings(PreprocessingSettings.Default, FontSettings.Default, layout, render);
+        return new TagCloudSettings(
+            new PreprocessingSettings([], maxWordsCount), FontSettings.Default, layout, render);
+    }
+
+    private static IEnumerable<int> GetPixels(Bitmap image)
+    {
+        for (var x = 0; x < image.Width; x++)
+        {
+            for (var y = 0; y < image.Height; y++)
+                yield return image.GetPixel(x, y).ToArgb();
+        }
     }
 }
