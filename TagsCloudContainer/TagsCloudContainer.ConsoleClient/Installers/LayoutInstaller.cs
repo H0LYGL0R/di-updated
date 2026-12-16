@@ -2,7 +2,7 @@ using TagsCloudContainer.Core.Layout;
 using TagsCloudContainer.Core.Tags;
 using Zenject;
 
-namespace TagsCloudContainer.Core.Installers;
+namespace TagsCloudContainer.ConsoleClient.Installers;
 
 public sealed class LayoutInstaller : Installer<LayoutInstaller>
 {
@@ -11,10 +11,12 @@ public sealed class LayoutInstaller : Installer<LayoutInstaller>
         BindCircularCloudLayouterFactory();
         BindRowsCloudLayouterFactory();
         BindCloudLayouterFactorySelector();
+
         BindLinearFontSizeCalculator();
         BindLogarithmFontSizeCalculator();
         BindFontSizeCalculatorSelector();
-        BindWordMeasurer();
+
+        BindGraphicsWordMeasurer();
         BindTagsBuilder();
     }
 
@@ -26,7 +28,6 @@ public sealed class LayoutInstaller : Installer<LayoutInstaller>
             .AsSingle();
     }
 
-    
     private void BindRowsCloudLayouterFactory()
     {
         Container
@@ -65,7 +66,7 @@ public sealed class LayoutInstaller : Installer<LayoutInstaller>
             .AsSingle();
     }
 
-    private void BindWordMeasurer()
+    private void BindGraphicsWordMeasurer()
     {
         Container
             .Bind<IWordMeasurer>()

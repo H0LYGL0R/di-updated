@@ -2,8 +2,6 @@ using System.Drawing;
 using FluentAssertions;
 using NUnit.Framework;
 using TagsCloudContainer.ConsoleClient;
-using TagsCloudContainer.Core.Installers;
-using Zenject;
 using Client = TagsCloudContainer.ConsoleClient.ConsoleClient;
 
 namespace TagsCloudContainer.Tests.ConsoleClient;
@@ -11,7 +9,6 @@ namespace TagsCloudContainer.Tests.ConsoleClient;
 [TestFixture]
 public class ConsoleClientTests
 {
-    private Client client = null!;
     private StringWriter output = null!;
     private StringWriter error = null!;
     private string directory = null!;
@@ -21,11 +18,6 @@ public class ConsoleClientTests
     [SetUp]
     public void SetUp()
     {
-        var container = new DiContainer();
-        TagCloudInstaller.Install(container);
-        ConsoleClientInstaller.Install(container);
-        client = container.Resolve<Client>();
-
         output = new StringWriter();
         error = new StringWriter();
         directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
@@ -46,7 +38,7 @@ public class ConsoleClientTests
     [Test]
     public void Run_ShouldSaveCloudAndReportPath_WhenArgumentsAreValid_Test()
     {
-        var exitCode = client.Run(["-i", inputPath, "-o", outputPath, "--width", "300", "--height", "200"], output, error);
+        var exitCode = Program.Run(["-i", inputPath, "-o", outputPath, "--width", "300", "--height", "200"], output, error);
 
         exitCode
             .Should()
@@ -62,9 +54,29 @@ public class ConsoleClientTests
     }
 
     [Test]
+    public void Run_ShouldFail_WhenAllWordsIncludingSingleLettersAreExcluded_Test()
+    {
+        File.WriteAllLines(inputPath, ["x", "cloud"]);
+        var exclusions = Path.Combine(directory, "exclude.txt");
+        File.WriteAllLines(exclusions, [" X ", "", "CLOUD"]);
+
+        var exitCode = Program.Run(["-i", inputPath, "-o", outputPath, "--exclude", exclusions], output, error);
+
+        exitCode
+            .Should()
+            .Be(Client.FailureExitCode);
+        error.ToString()
+            .Should()
+            .Contain("words left after preprocessing");
+        File.Exists(outputPath)
+            .Should()
+            .BeFalse();
+    }
+
+    [Test]
     public void Run_ShouldFail_WhenRequiredArgumentIsMissing_Test()
     {
-        var exitCode = client.Run(["-o", outputPath], output, error);
+        var exitCode = Program.Run(["-o", outputPath], output, error);
 
         exitCode
             .Should()
@@ -78,7 +90,7 @@ public class ConsoleClientTests
     [Test]
     public void Run_ShouldFailWithMessage_WhenColorIsUnknown_Test()
     {
-        var exitCode = client.Run(["-i", inputPath, "-o", outputPath, "--colors", "Redd"], output, error);
+        var exitCode = Program.Run(["-i", inputPath, "-o", outputPath, "--colors", "Redd"], output, error);
 
         exitCode
             .Should()

@@ -3,7 +3,7 @@ using System.Drawing.Imaging;
 using FluentAssertions;
 using NUnit.Framework;
 using TagsCloudContainer.Core.Generation;
-using TagsCloudContainer.Core.Installers;
+using TagsCloudContainer.ConsoleClient.Installers;
 using TagsCloudContainer.Core.Layout;
 using TagsCloudContainer.Core.Preprocessing;
 using TagsCloudContainer.Core.Rendering;

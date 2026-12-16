@@ -1,3 +1,4 @@
+using System.Text;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 
@@ -26,7 +27,25 @@ public sealed class DocxTextReader : ITextReader
 
         return body
             .Descendants<Paragraph>()
-            .Select(paragraph => paragraph.InnerText)
+            .SelectMany(ReadLines)
             .ToList();
+    }
+
+    private static IEnumerable<string> ReadLines(Paragraph paragraph)
+    {
+        var line = new StringBuilder();
+        foreach (var element in paragraph.Descendants())
+        {
+            if (element is Text text)
+                line.Append(text.Text);
+            else if (element is Break or CarriageReturn)
+            {
+                yield return line.ToString();
+                
+                line.Clear();
+            }
+        }
+
+        yield return line.ToString();
     }
 }

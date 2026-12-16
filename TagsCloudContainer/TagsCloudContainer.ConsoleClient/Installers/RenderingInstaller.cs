@@ -2,7 +2,7 @@ using TagsCloudContainer.Core.Rendering;
 using TagsCloudContainer.Core.Saving;
 using Zenject;
 
-namespace TagsCloudContainer.Core.Installers;
+namespace TagsCloudContainer.ConsoleClient.Installers;
 
 public sealed class RenderingInstaller : Installer<RenderingInstaller>
 {
@@ -12,7 +12,8 @@ public sealed class RenderingInstaller : Installer<RenderingInstaller>
         BindFrequencyColorScheme();
         BindGradientColorScheme();
         BindColorSchemeSelector();
-        BindCloudRenderer();
+        BindBitmapCloudRenderer();
+
         BindPngImageSaver();
         BindJpegImageSaver();
         BindBmpImageSaver();
@@ -35,7 +36,6 @@ public sealed class RenderingInstaller : Installer<RenderingInstaller>
             .AsSingle();
     }
 
-    
     private void BindGradientColorScheme()
     {
         Container
@@ -51,11 +51,10 @@ public sealed class RenderingInstaller : Installer<RenderingInstaller>
             .AsSingle();
     }
 
-    private void BindCloudRenderer()
+    private void BindBitmapCloudRenderer()
     {
         Container
-            .Bind<ICloudRenderer>()
-            .To<BitmapCloudRenderer>()
+            .Bind<BitmapCloudRenderer>()
             .AsSingle();
     }
 

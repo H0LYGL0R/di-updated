@@ -47,11 +47,28 @@ public class DocxTextReaderTests
             .WithMessage($"File '{filePath}' not found");
     }
 
-    private void CreateDocument(params string[] paragraphs)
+    [Test]
+    public void ReadWords_ShouldSplitLinesWithinParagraph_Test()
+    {
+        var paragraph = new Paragraph(
+            new Run(new Text("cl")),
+            new Run(new Text("oud"), new Break(), new Text("tag"), new CarriageReturn(), new Text("word")));
+        CreateDocument(paragraph);
+
+        reader.ReadWords(filePath)
+            .Should()
+            .Equal("cloud", "tag", "word");
+    }
+
+    private void CreateDocument(params string[] lines)
+    {
+        CreateDocument(lines.Select(line => new Paragraph(new Run(new Text(line)))).ToArray());
+    }
+
+    private void CreateDocument(params Paragraph[] paragraphs)
     {
         using var document = WordprocessingDocument.Create(filePath, WordprocessingDocumentType.Document);
         var mainPart = document.AddMainDocumentPart();
-        var body = new Body(paragraphs.Select(text => new Paragraph(new Run(new Text(text)))));
-        mainPart.Document = new Document(body);
+        mainPart.Document = new Document(new Body(paragraphs));
     }
 }

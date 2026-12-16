@@ -1,7 +1,7 @@
 using TagsCloudContainer.Core.Generation;
 using Zenject;
 
-namespace TagsCloudContainer.Core.Installers;
+namespace TagsCloudContainer.ConsoleClient.Installers;
 
 public sealed class TagCloudInstaller : Installer<TagCloudInstaller>
 {

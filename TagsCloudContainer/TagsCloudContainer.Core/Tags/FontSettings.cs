@@ -26,7 +26,8 @@ public sealed record FontSettings
             throw new ArgumentOutOfRangeException(nameof(maxSize), maxSize,
                 "Max font size must be positive finite number");
         
-        ArgumentOutOfRangeException.ThrowIfLessThan(maxSize, minSize);
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(maxSize, minSize);
+        
         ArgumentException.ThrowIfNullOrWhiteSpace(scaleName);
 
         FamilyName = familyName;

@@ -3,13 +3,15 @@ using System.Drawing.Imaging;
 using FluentAssertions;
 using NUnit.Framework;
 using TagsCloudContainer.Core.Saving;
+using TagsCloudContainer.Core.Rendering;
+using TagsCloudContainer.Core.Tags;
 
 namespace TagsCloudContainer.Tests.Saving;
 
 [TestFixture]
 public class PngImageSaverTests
 {
-    private readonly PngImageSaver saver = new();
+    private readonly PngImageSaver saver = new(new BitmapCloudRenderer(new ColorSchemeSelector([new CyclicColorScheme()])));
     private string filePath = null!;
 
     [SetUp]
@@ -27,10 +29,8 @@ public class PngImageSaverTests
     [Test]
     public void Save_ShouldWritePngWithSameSizeAndPixels_Test()
     {
-        using var image = new Bitmap(30, 20);
-        image.SetPixel(5, 7, Color.Red);
-
-        saver.Save(image, filePath);
+        var settings = new RenderSettings(new Size(30, 20), Color.Red, [Color.Black], CyclicColorScheme.SchemeName);
+        saver.Save([], FontSettings.Default, settings, filePath);
 
         using var saved = new Bitmap(filePath);
         saved.RawFormat
@@ -48,10 +48,9 @@ public class PngImageSaverTests
     [Test]
     public void Save_ShouldThrow_WhenDirectoryDoesNotExist_Test()
     {
-        using var image = new Bitmap(1, 1);
         var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
 
-        var save = () => saver.Save(image, Path.Combine(directory, "cloud.png"));
+        var save = () => saver.Save([], FontSettings.Default, RenderSettings.Default, Path.Combine(directory, "cloud.png"));
 
         save
             .Should()

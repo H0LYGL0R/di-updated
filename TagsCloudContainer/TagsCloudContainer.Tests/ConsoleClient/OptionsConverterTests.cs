@@ -2,14 +2,13 @@ using System.Drawing;
 using FluentAssertions;
 using NUnit.Framework;
 using TagsCloudContainer.ConsoleClient;
-using TagsCloudContainer.Core.TextReading;
 
 namespace TagsCloudContainer.Tests.ConsoleClient;
 
 [TestFixture]
 public class OptionsConverterTests
 {
-    private readonly OptionsConverter converter = new(new TextReaderSelector([new TxtTextReader()]));
+    private readonly OptionsConverter converter = new();
 
     [Test]
     public void Convert_ShouldUseGivenSettings_Test()
@@ -58,28 +57,15 @@ public class OptionsConverterTests
     }
 
     [Test]
-    public void Convert_ShouldReadExcludedWordsFromFile_Test()
+    public void Convert_ShouldKeepExcludedWordsPath_Test()
     {
-        var excludedWordsPath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.txt");
-        File.WriteAllLines(excludedWordsPath, [" облако ", "", "Тег"]);
         var options = new Options
         {
             InputPath = "words.txt",
             OutputPath = "cloud.png",
-            ExcludedWordsPath = excludedWordsPath
+            ExcludedWordsPath = "excluded.txt"
         };
 
-        try
-        {
-            converter
-                .Convert(options)
-                .Settings.Preprocessing.ExcludedWords
-                .Should()
-                .BeEquivalentTo(["облако", "Тег"]);
-        }
-        finally
-        {
-            File.Delete(excludedWordsPath);
-        }
+        converter.Convert(options).ExcludedWordsPath.Should().Be(options.ExcludedWordsPath);
     }
 }

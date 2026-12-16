@@ -19,7 +19,8 @@ public class BitmapCloudRendererTests
     [Test]
     public void Render_ShouldDrawWordsWithPaletteColor_Test()
     {
-        using var image = renderer.Render([CreateTag(0, 0, 100)], FontFamilyName, CreateSettings(300, 200));
+        using var image = new Bitmap(300, 200);
+        renderer.Render(image, [CreateTag(0, 0, 100)], FontFamilyName, CreateSettings(300, 200));
 
         GetPixels(image)
             .Should()
@@ -31,7 +32,8 @@ public class BitmapCloudRendererTests
     {
         Tag[] tags = [CreateTag(-1000, 0, 200), CreateTag(1000, 0, 200)];
 
-        using var image = renderer.Render(tags, FontFamilyName, CreateSettings(300, 200));
+        using var image = new Bitmap(300, 200);
+        renderer.Render(image, tags, FontFamilyName, CreateSettings(300, 200));
 
         var wordBounds = GetWordBounds(image);
         wordBounds.Left
@@ -47,7 +49,8 @@ public class BitmapCloudRendererTests
     {
         Tag[] tags = [CreateTag(0, -1000, 200), CreateTag(0, 1000, 200)];
 
-        using var image = renderer.Render(tags, FontFamilyName, CreateSettings(600, 200));
+        using var image = new Bitmap(600, 200);
+        renderer.Render(image, tags, FontFamilyName, CreateSettings(600, 200));
 
         var wordBounds = GetWordBounds(image);
         wordBounds.Top

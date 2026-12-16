@@ -3,7 +3,7 @@ using TagsCloudContainer.Core.Preprocessing;
 using TagsCloudContainer.Core.TextReading;
 using Zenject;
 
-namespace TagsCloudContainer.Core.Installers;
+namespace TagsCloudContainer.ConsoleClient.Installers;
 
 public sealed class TextProcessingInstaller : Installer<TextProcessingInstaller>
 {
@@ -12,11 +12,14 @@ public sealed class TextProcessingInstaller : Installer<TextProcessingInstaller>
         BindTxtTextReader();
         BindDocxTextReader();
         BindTextReaderSelector();
+
         BindTrimNormalizer();
         BindLowerCaseNormalizer();
+
         BindEmptyWordFilter();
         BindBoringWordsFilter();
         BindExcludedWordsFilter();
+
         BindWordPreprocessor();
         BindWordFrequencyCounter();
     }

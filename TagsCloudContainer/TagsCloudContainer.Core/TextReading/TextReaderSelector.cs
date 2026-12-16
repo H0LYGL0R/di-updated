@@ -15,7 +15,7 @@ public sealed class TextReaderSelector
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
 
-        return readers.FirstOrDefault(reader => reader.CanRead(filePath))
+        return readers.SingleOrDefault(reader => reader.CanRead(filePath))
             ?? throw new NotSupportedException($"No text reader supports file '{filePath}'");
     }
 }

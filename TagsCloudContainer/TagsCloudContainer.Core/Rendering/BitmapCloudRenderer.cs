@@ -5,7 +5,7 @@ using TagsCloudContainer.Core.Tags;
 
 namespace TagsCloudContainer.Core.Rendering;
 
-public sealed class BitmapCloudRenderer : ICloudRenderer
+public sealed class BitmapCloudRenderer
 {
     private const int ImageMargin = 10;
 
@@ -16,25 +16,22 @@ public sealed class BitmapCloudRenderer : ICloudRenderer
         this.colorSchemeSelector = colorSchemeSelector;
     }
 
-    public Bitmap Render(IReadOnlyList<Tag> tags, string fontFamilyName, RenderSettings settings)
+    public void Render(Bitmap image, IReadOnlyList<Tag> tags, string fontFamilyName, RenderSettings settings)
     {
         ArgumentNullException.ThrowIfNull(tags);
         ArgumentException.ThrowIfNullOrWhiteSpace(fontFamilyName);
         ArgumentNullException.ThrowIfNull(settings);
 
-        var image = new Bitmap(settings.ImageSize.Width, settings.ImageSize.Height);
         using var graphics = Graphics.FromImage(image);
         ClearCanvas(graphics, settings);
 
         if (tags.Count == 0)
-            return image;
+            return;
 
         using var fontFamily = new FontFamily(fontFamilyName);
         var colors = PickColors(tags, settings);
         FitCloudIntoImage(graphics, tags, settings.ImageSize);
         DrawTags(graphics, tags, fontFamily, colors);
-
-        return image;
     }
 
     private static void ClearCanvas(Graphics graphics, RenderSettings settings)

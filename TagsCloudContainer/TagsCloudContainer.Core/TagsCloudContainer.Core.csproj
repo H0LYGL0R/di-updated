@@ -1,6 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="..\lib\Zenject\Zenject.props" />
-
   <PropertyGroup>
     <RootNamespace>TagsCloudContainer.Core</RootNamespace>
   </PropertyGroup>

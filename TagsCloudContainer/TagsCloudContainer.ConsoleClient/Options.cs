@@ -43,7 +43,7 @@ public sealed class Options
     [Option("color-scheme", HelpText = "How words are colored - cyclic, frequency or gradient")]
     public string? ColorSchemeName { get; init; }
 
-    [Option("algorithm", HelpText = "Layout algorithm: circular or rows")]
+    [Option("algorithm", HelpText = "Layout algorithm, for example circular or rows")]
     public string? LayoutAlgorithmName { get; init; }
 
     [Option("spiral-step", HelpText = "Distance between spiral turns in pixels")]

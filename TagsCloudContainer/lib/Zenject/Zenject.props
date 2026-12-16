@@ -1,4 +1,5 @@
 <Project>
+  <!-- License.md contains the MIT notice distributed with these Zenject binaries. -->
   <ItemGroup>
     <Reference Include="Zenject">
       <HintPath>$(MSBuildThisFileDirectory)Zenject.dll</HintPath>
